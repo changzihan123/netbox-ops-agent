@@ -1,0 +1,62 @@
+{
+  "success": true,
+  "phase": "verified",
+  "source": {
+    "repository": "https://github.com/netbox-community/netbox-docker.git",
+    "branch": "release",
+    "commit": "55edb986b22c12b69ec89c79c8ccc7fdea88c5b5",
+    "version": "5.0.1",
+    "compose_sha256": "89e6660e0f842ee39185540b96eed9f0659636fca9c123457603cc05272cadc5",
+    "verified_at": "2026-07-16T00:00:00Z",
+    "compose_url": "https://github.com/netbox-community/netbox-docker/blob/55edb986b22c12b69ec89c79c8ccc7fdea88c5b5/docker-compose.yml",
+    "entrypoint_url": "https://github.com/netbox-community/netbox-docker/blob/55edb986b22c12b69ec89c79c8ccc7fdea88c5b5/docker/docker-entrypoint.sh"
+  },
+  "diagnosis": {
+    "service": "netbox-worker",
+    "anomaly_summary": "The RQ worker remains unhealthy after a transient Redis disconnect.",
+    "evidence": [
+      "Two stack samples show netbox-worker unhealthy after its start period.",
+      "NetBox, PostgreSQL, Redis, and Redis cache are healthy.",
+      "Worker logs show a transient Redis connection reset and no persistent blocker."
+    ],
+    "recommendation": "Restart only netbox-worker, then verify its health.",
+    "proposed_action": "restart_service",
+    "risk_acknowledgement": "An in-flight background job may be interrupted."
+  },
+  "action": {
+    "ok": true,
+    "action": "restart_service",
+    "service": "netbox-worker",
+    "executed": true,
+    "simulated": true,
+    "before": {
+      "service": "netbox-worker",
+      "state": "running",
+      "health": "unhealthy",
+      "exit_code": 0,
+      "uptime_seconds": 180
+    },
+    "after": {
+      "service": "netbox-worker",
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "uptime_seconds": 1
+    },
+    "reason": "Recover the stopped RQ worker loop after transient dependency recovery.",
+    "risk": "Restarting netbox-worker can interrupt an in-flight background job."
+  },
+  "verification": {
+    "service": "netbox-worker",
+    "state": "running",
+    "health": "healthy",
+    "sample_number": 3
+  },
+  "blocked_reason": null,
+  "model_summary": "The worker anomaly was diagnosed, remediated, and verified as healthy.",
+  "safety": {
+    "allowed_service": "netbox-worker",
+    "max_actions_per_run": 1,
+    "persistent_blockers": []
+  }
+}

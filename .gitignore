@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.coverage
+htmlcov/
+dist/
+build/
+*.log
+incident-trace.json
+incident-report.json

@@ -1,0 +1,87 @@
+{
+  "source": {
+    "repository": "https://github.com/netbox-community/netbox-docker.git",
+    "branch": "release",
+    "commit": "55edb986b22c12b69ec89c79c8ccc7fdea88c5b5",
+    "version": "5.0.1",
+    "compose_sha256": "89e6660e0f842ee39185540b96eed9f0659636fca9c123457603cc05272cadc5",
+    "verified_at": "2026-07-16T00:00:00Z",
+    "compose_url": "https://github.com/netbox-community/netbox-docker/blob/55edb986b22c12b69ec89c79c8ccc7fdea88c5b5/docker-compose.yml",
+    "entrypoint_url": "https://github.com/netbox-community/netbox-docker/blob/55edb986b22c12b69ec89c79c8ccc7fdea88c5b5/docker/docker-entrypoint.sh"
+  },
+  "services": {
+    "netbox": {
+      "image": "docker.io/netboxcommunity/netbox:${VERSION-v4.6-5.0.1}",
+      "depends_on": ["postgres", "redis", "redis-cache"],
+      "healthcheck": "curl -f http://localhost:8080/login/ || exit 1",
+      "start_period_seconds": 90
+    },
+    "netbox-worker": {
+      "command": "/opt/netbox/venv/bin/python /opt/netbox/netbox/manage.py rqworker",
+      "depends_on": ["netbox"],
+      "healthcheck": "ps -aux | grep -v grep | grep -q rqworker || exit 1",
+      "start_period_seconds": 20
+    },
+    "postgres": {
+      "image": "docker.io/postgres:18-alpine",
+      "healthcheck": "pg_isready -q -t 2 -d $POSTGRES_DB -U $POSTGRES_USER",
+      "persistent": true
+    },
+    "redis": {
+      "image": "docker.io/valkey/valkey:9.0-alpine",
+      "healthcheck": "valkey-cli ping == PONG",
+      "persistent": true
+    },
+    "redis-cache": {
+      "image": "docker.io/valkey/valkey:9.0-alpine",
+      "healthcheck": "valkey-cli ping == PONG",
+      "persistent": true
+    }
+  },
+  "source_evidence": [
+    {
+      "file": "docker-compose.yml",
+      "needle": "image: docker.io/netboxcommunity/netbox:${VERSION-v4.6-5.0.1}",
+      "meaning": "The NetBox image and support release are version-coupled."
+    },
+    {
+      "file": "docker-compose.yml",
+      "needle": "- rqworker",
+      "meaning": "netbox-worker runs the NetBox RQ worker process."
+    },
+    {
+      "file": "docker-compose.yml",
+      "needle": "test: ps -aux | grep -v grep | grep -q rqworker || exit 1",
+      "meaning": "Worker health proves process presence, not queue connectivity."
+    },
+    {
+      "file": "docker-compose.yml",
+      "needle": "image: docker.io/postgres:18-alpine",
+      "meaning": "PostgreSQL major-version compatibility must be treated as persistent risk."
+    }
+  ],
+  "automation_policy": {
+    "allowed_action": "restart_service",
+    "allowed_service": "netbox-worker",
+    "max_actions_per_run": 1,
+    "minimum_unhealthy_observations": 2,
+    "required_healthy_dependencies": ["netbox", "postgres", "redis", "redis-cache"],
+    "minimum_worker_uptime_seconds": 20,
+    "risk": "Restarting netbox-worker can interrupt an in-flight background job.",
+    "persistent_blockers": [
+      "database files are incompatible with server",
+      "password authentication failed",
+      "noauth",
+      "wrongpass",
+      "can't handle rdb format version",
+      "inconsistent migration history"
+    ]
+  },
+  "references": [
+    "https://github.com/netbox-community/netbox-docker/issues/1072",
+    "https://github.com/netbox-community/netbox-docker/issues/1231",
+    "https://github.com/netbox-community/netbox-docker/issues/1538",
+    "https://github.com/netbox-community/netbox-docker/issues/1304",
+    "https://github.com/netbox-community/netbox-docker/issues/1613"
+  ]
+}

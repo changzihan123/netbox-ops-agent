@@ -1,0 +1,9 @@
+netbox-ops-agent
+Copyright 2026
+
+This project analyzes configuration and public issue data from
+netbox-community/netbox-docker, licensed under Apache License 2.0:
+https://github.com/netbox-community/netbox-docker
+
+The structured source facts are pinned to upstream commit
+55edb986b22c12b69ec89c79c8ccc7fdea88c5b5.

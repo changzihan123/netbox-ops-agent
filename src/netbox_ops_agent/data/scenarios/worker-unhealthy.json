@@ -1,0 +1,57 @@
+{
+  "name": "transient-worker-redis-disconnect",
+  "description": "The RQ worker is unhealthy after a transient Redis disconnect while all dependencies are healthy.",
+  "source_commit": "55edb986b22c12b69ec89c79c8ccc7fdea88c5b5",
+  "services": [
+    {
+      "service": "netbox",
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "uptime_seconds": 420
+    },
+    {
+      "service": "netbox-worker",
+      "state": "running",
+      "health": "unhealthy",
+      "exit_code": 0,
+      "uptime_seconds": 180
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "uptime_seconds": 420
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "uptime_seconds": 420
+    },
+    {
+      "service": "redis-cache",
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "uptime_seconds": 420
+    }
+  ],
+  "logs": {
+    "netbox-worker": [
+      "2026-07-16T00:00:01Z rq.worker INFO worker booted",
+      "2026-07-16T00:02:13Z redis.exceptions.ConnectionError: Connection reset by peer",
+      "2026-07-16T00:02:14Z rq.worker ERROR worker loop stopped unexpectedly"
+    ]
+  },
+  "restart_transition": {
+    "netbox-worker": {
+      "state": "running",
+      "health": "healthy",
+      "exit_code": 0,
+      "uptime_seconds": 1
+    }
+  }
+}
